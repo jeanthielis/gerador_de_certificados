@@ -1,0 +1,1872 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de Certificados Web | Moderno</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #ec4899;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --light: #f8fafc;
+            --dark: #1e293b;
+            --gray: #64748b;
+            --gray-light: #e2e8f0;
+            --border-radius: 12px;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        .dark-theme {
+            --light: #1e293b;
+            --dark: #f8fafc;
+            --gray: #94a3b8;
+            --gray-light: #334155;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: var(--transition);
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 16px;
+            color: var(--dark);
+            background-attachment: fixed;
+        }
+
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .dark-theme .container {
+            background: rgba(30, 41, 59, 0.85);
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .panels-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .left-panel, .right-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--light);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--gray-light);
+        }
+
+        .dark-theme .card {
+            background: rgba(30, 41, 59, 0.7);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+            color: var(--primary);
+        }
+
+        .card-header h2 {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            color: var(--dark);
+            font-size: 0.9rem;
+        }
+
+        .dark-theme .form-group label {
+            color: var(--gray);
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--gray-light);
+            border-radius: 8px;
+            font-size: 1rem;
+            background: var(--light);
+            color: var(--dark);
+        }
+
+        .dark-theme input, 
+        .dark-theme select, 
+        .dark-theme textarea {
+            background: var(--gray-light);
+            color: var(--light);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.3);
+        }
+
+        button {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: var(--transition);
+        }
+
+        button:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .button-group button {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--gray), var(--gray-light));
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger), #dc2626);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success), #059669);
+        }
+
+        .position-controls {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .position-controls input {
+            width: 70px;
+            font-size: 0.9rem;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .position-controls button {
+            padding: 10px;
+            font-size: 0.9rem;
+            width: 40px;
+            height: 40px;
+        }
+
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .slider-container input[type="range"] {
+            flex: 1;
+            height: 5px;
+            -webkit-appearance: none;
+            background: var(--gray-light);
+            border-radius: 5px;
+        }
+
+        .slider-container input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+        }
+
+        .color-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .color-container input[type="color"] {
+            width: 60px;
+            height: 40px;
+            padding: 2px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .test-btn {
+            background: linear-gradient(135deg, var(--warning), #d97706);
+            width: 100%;
+            margin-top: 12px;
+        }
+
+        .preview-container {
+            background: white;
+            border: 2px dashed var(--gray-light);
+            border-radius: var(--border-radius);
+            padding: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 250px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dark-theme .preview-container {
+            background: rgba(30, 41, 59, 0.5);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        #previewCanvas {
+            border: 1px solid var(--gray-light);
+            background: white;
+            max-width: 100%;
+            max-height: 220px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .dark-theme #previewCanvas {
+            background: #2d3748;
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .generate-section {
+            text-align: center;
+            padding: 10px;
+        }
+
+        .generate-btn {
+            background: linear-gradient(135deg, var(--success), #059669);
+            padding: 16px 24px;
+            font-size: 1.1rem;
+            margin-bottom: 16px;
+            width: 100%;
+        }
+
+        .progress-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .progress-bar {
+            flex: 1;
+            height: 16px;
+            background: var(--gray-light);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, var(--success), #059669);
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+
+        .status-bar {
+            background: var(--primary-dark);
+            color: white;
+            padding: 16px 20px;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        .dark-theme .status-bar {
+            background: rgba(30, 41, 59, 0.9);
+        }
+
+        .format-options {
+            display: flex;
+            gap: 12px;
+            margin: 16px 0;
+        }
+
+        .format-option {
+            flex: 1;
+            padding: 16px;
+            border: 2px solid var(--gray-light);
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .format-option:hover {
+            border-color: var(--primary);
+            transform: translateY(-3px);
+        }
+
+        .format-option.selected {
+            border-color: var(--success);
+            background-color: rgba(16, 185, 129, 0.1);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .dark-theme .format-option.selected {
+            background-color: rgba(16, 185, 129, 0.2);
+        }
+
+        .format-option h3 {
+            margin: 5px 0;
+            color: var(--dark);
+            font-size: 1rem;
+        }
+
+        .dark-theme .format-option h3 {
+            color: var(--light);
+        }
+
+        .format-option p {
+            font-size: 0.8rem;
+            color: var(--gray);
+            margin: 0;
+            display: none;
+        }
+
+        .mobile-warning {
+            background: #fffbeb;
+            border: 1px solid #fcd34d;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 12px 0;
+            color: #92400e;
+            font-size: 0.85rem;
+            text-align: center;
+        }
+
+        .dark-theme .mobile-warning {
+            background: rgba(251, 191, 36, 0.1);
+            border-color: rgba(251, 191, 36, 0.3);
+            color: #fcd34d;
+        }
+
+        .drag-info {
+            background: #dbeafe;
+            color: var(--primary-dark);
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dark-theme .drag-info {
+            background: rgba(59, 130, 246, 0.1);
+            color: #93c5fd;
+        }
+
+        /* Toggle Switch */
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .toggle-text {
+            font-size: 0.9rem;
+            color: var(--dark);
+            font-weight: 500;
+        }
+
+        .dark-theme .toggle-text {
+            color: var(--light);
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--gray-light);
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .toggle-slider {
+            background-color: var(--primary);
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(26px);
+        }
+
+        /* Desktop styles */
+        @media (min-width: 1024px) {
+            .container {
+                max-width: 1400px;
+                border-radius: 16px;
+            }
+            
+            .header {
+                padding: 30px;
+            }
+            
+            .header h1 {
+                font-size: 2.2rem;
+            }
+            
+            .main-content {
+                flex-direction: row;
+                gap: 30px;
+                padding: 30px;
+            }
+            
+            .panels-container {
+                flex-direction: row;
+                width: 100%;
+            }
+            
+            .left-panel {
+                width: 55%;
+            }
+            
+            .right-panel {
+                width: 45%;
+            }
+            
+            .card {
+                padding: 24px;
+                border-radius: 12px;
+            }
+            
+            .preview-container {
+                min-height: 400px;
+            }
+            
+            #previewCanvas {
+                max-height: 360px;
+            }
+            
+            .format-option p {
+                display: block;
+            }
+            
+            .mobile-warning {
+                display: none;
+            }
+        }
+
+        /* Tablet styles */
+        @media (min-width: 768px) and (max-width: 1023px) {
+            .panels-container {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+            
+            .left-panel, .right-panel {
+                width: 100%;
+            }
+            
+            .preview-container {
+                min-height: 300px;
+            }
+            
+            #previewCanvas {
+                max-height: 260px;
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+
+        /* Floating action button */
+        .floating-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+            z-index: 100;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .floating-btn:hover {
+            transform: translateY(-5px) rotate(10deg);
+        }
+
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 16px 24px;
+            background: white;
+            color: var(--dark);
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transform: translateX(150%);
+            transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.success {
+            border-left: 4px solid var(--success);
+        }
+
+        .toast.error {
+            border-left: 4px solid var(--danger);
+        }
+
+        .toast.warning {
+            border-left: 4px solid var(--warning);
+        }
+
+        .dark-theme .toast {
+            background: var(--dark);
+            color: var(--light);
+        }
+
+        /* Animation for elements */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-in {
+            animation: fadeIn 0.6s ease forwards;
+        }
+
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+        .delay-4 { animation-delay: 0.4s; }
+
+        /* Novos estilos para múltiplas linhas */
+        .line-config {
+            border: 1px solid var(--gray-light);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 12px;
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        .dark-theme .line-config {
+            background: rgba(30, 41, 59, 0.3);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .line-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            cursor: pointer;
+        }
+
+        .line-title {
+            font-weight: 600;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .line-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .line-toggle {
+            background: none;
+            border: none;
+            color: var(--gray);
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        .line-disabled {
+            opacity: 0.6;
+        }
+
+        .add-line-btn {
+            background: linear-gradient(135deg, var(--success), #059669);
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 0.85rem;
+        }
+
+        .data-table th, .data-table td {
+            padding: 8px;
+            text-align: left;
+            border-bottom: 1px solid var(--gray-light);
+        }
+
+        .data-table th {
+            background-color: rgba(99, 102, 241, 0.1);
+            font-weight: 600;
+        }
+
+        .dark-theme .data-table th {
+            background-color: rgba(99, 102, 241, 0.2);
+        }
+
+        .toggle-line-btn {
+            background: none;
+            border: none;
+            color: var(--gray);
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .toggle-line-btn.active {
+            color: var(--success);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1><i class="fas fa-certificate"></i> Gerador de Certificados Web</h1>
+            <p>Crie certificados personalizados de forma rápida e profissional</p>
+            <button class="theme-toggle" id="themeToggle">
+                <i class="fas fa-moon"></i>
+            </button>
+        </header>
+
+        <main class="main-content">
+            <div class="panels-container">
+                <div class="left-panel">
+                    <div class="card animate-in delay-1">
+                        <div class="card-header">
+                            <i class="fas fa-image"></i>
+                            <h2>Modelo do Certificado</h2>
+                        </div>
+                        <div class="form-group">
+                            <label>Selecione o modelo PNG:</label>
+                            <input type="file" id="templateUpload" accept=".png" style="display: none;">
+                            <button onclick="document.getElementById('templateUpload').click()">
+                                <i class="fas fa-folder-open"></i> Procurar Arquivo
+                            </button>
+                            <span id="fileName" style="font-size: 0.9rem; display: block; margin-top: 8px; color: var(--gray);">Nenhum arquivo selecionado</span>
+                        </div>
+                    </div>
+
+                    <div class="card animate-in delay-2">
+                        <div class="card-header">
+                            <i class="fas fa-sliders-h"></i>
+                            <h2>Configurações do Nome</h2>
+                        </div>
+                        
+                        <div class="form-group">
+                            <div class="position-controls">
+                                <label>Esqueda/Direita:</label>
+                                <input type="number" id="posX" value="400" min="0" max="1000">
+                                <button onclick="adjustPosition('x', -5)"><i class="fas fa-arrow-left"></i></button>
+                                <button onclick="adjustPosition('x', 5)"><i class="fas fa-arrow-right"></i></button>
+                                <label>Baixo/Cima:</label>
+                                <input type="number" id="posY" value="175" min="0" max="1000">
+                                <button onclick="adjustPosition('y', -5)"><i class="fas fa-arrow-down"></i></button>
+                                <button onclick="adjustPosition('y', 5)"><i class="fas fa-arrow-up"></i></button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Tamanho da Fonte:</label>
+                            <div class="slider-container">
+                                <input type="range" id="fontSize" min="10" max="100" value="40">
+                                <span id="fontSizeValue">40</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Cor do Texto:</label>
+                            <div class="color-container">
+                                <input type="color" id="textColor" value="#2c3e50">
+                                <span id="colorHexValue" style="font-size: 0.9rem;">#2c3e50</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card animate-in">
+                        <div class="card-header">
+                            <i class="fas fa-text-height"></i>
+                            <h2>Linhas Adicionais</h2>
+                        </div>
+                        
+                        <div id="additionalLines">
+                            <!-- Linha para Data de Nascimento -->
+                            <div class="line-config" id="lineBirthDate">
+                                <div class="line-header" onclick="toggleLineConfig('BirthDate')">
+                                    <div class="line-title">
+                                        <i class="fas fa-calendar-alt"></i>
+                                        <span>Data de Nascimento</span>
+                                    </div>
+                                    <button class="line-toggle">
+                                        <i class="fas fa-chevron-down"></i>
+                                    </button>
+                                </div>
+                                <div class="line-content">
+                                    <div class="form-group">
+                                        
+                                        <label>Posição X:</label>
+                                        <input type="number" id="birthDatePosX" value="400" min="0" max="1000" class="line-input">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Posição Y:</label>
+                                        <input type="number" id="birthDatePosY" value="250" min="0" max="1000" class="line-input">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Tamanho da Fonte:</label>
+                                        <input type="range" id="birthDateFontSize" min="10" max="50" value="20" class="line-input">
+                                        <span id="birthDateFontSizeValue">20</span>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Cor do Texto:</label>
+                                        <input type="color" id="birthDateTextColor" value="#2c3e50" class="line-input">
+                                    </div>
+                                </div>
+                                <div class="toggle-container">
+                                    <span class="toggle-text">Mostrar no certificado</span>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" id="birthDateEnabled" checked>
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <!-- Linha para CPF -->
+                            <div class="line-config" id="lineCPF">
+                                <div class="line-header" onclick="toggleLineConfig('CPF')">
+                                    <div class="line-title">
+                                        <i class="fas fa-id-card"></i>
+                                        <span>CPF</span>
+                                    </div>
+                                    <button class="line-toggle">
+                                        <i class="fas fa-chevron-down"></i>
+                                    </button>
+                                </div>
+                                <div class="line-content">
+                                    <div class="form-group">
+                                        <label>Posição X:</label>
+                                        <input type="number" id="cpfPosX" value="400" min="0" max="1000" class="line-input">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Posição Y:</label>
+                                        <input type="number" id="cpfPosY" value="220" min="0" max="1000" class="line-input">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Tamanho da Fonte:</label>
+                                        <input type="range" id="cpfFontSize" min="10" max="50" value="20" class="line-input">
+                                        <span id="cpfFontSizeValue">20</span>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Cor do Texto:</label>
+                                        <input type="color" id="cpfTextColor" value="#2c3e50" class="line-input">
+                                    </div>
+                                </div>
+                                <div class="toggle-container">
+                                    <span class="toggle-text">Mostrar no certificado</span>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" id="cpfEnabled" checked>
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <!-- Linha para Descrição do Curso -->
+                            <div class="line-config" id="lineCourse">
+                                <div class="line-header" onclick="toggleLineConfig('Course')">
+                                    <div class="line-title">
+                                        <i class="fas fa-graduation-cap"></i>
+                                        <span>Descrição do Curso</span>
+                                    </div>
+                                    <button class="line-toggle">
+                                        <i class="fas fa-chevron-down"></i>
+                                    </button>
+                                </div>
+                                <div class="line-content">
+                                    <div class="form-group">
+                                        <label>Posição X:</label>
+                                        <input type="number" id="coursePosX" value="400" min="0" max="1000" class="line-input">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Posição Y:</label>
+                                        <input type="number" id="coursePosY" value="350" min="0" max="1000" class="line-input">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Tamanho da Fonte:</label>
+                                        <input type="range" id="courseFontSize" min="10" max="50" value="20" class="line-input">
+                                        <span id="courseFontSizeValue">20</span>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Cor do Texto:</label>
+                                        <input type="color" id="courseTextColor" value="#2c3e50" class="line-input">
+                                    </div>
+                                </div>
+                                <div class="toggle-container">
+                                    <span class="toggle-text">Mostrar no certificado</span>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" id="courseEnabled" checked>
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card animate-in">
+                        <div class="card-header">
+                            <i class="fas fa-palette"></i>
+                            <h2>Sistema de Templates</h2>
+                        </div>
+                        <div class="form-group">
+                            <label>Template:</label>
+                            <select id="templateSelect">
+                                <option value="padrao">Padrão</option>
+                                <option value="superior">Modelo Superior</option>
+                                <option value="centralizado">Modelo Centralizado</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Nome do Template:</label>
+                            <input type="text" id="templateName" placeholder="Nome do template">
+                        </div>
+                        
+                        <div class="button-group">
+                            <button onclick="saveTemplate()"><i class="fas fa-save"></i> Salvar</button>
+                            <button onclick="deleteTemplate()" class="btn-danger"><i class="fas fa-trash"></i> Excluir</button>
+                        </div>
+                    </div>
+
+                    <div class="card animate-in delay-3">
+                        <div class="card-header">
+                            <i class="fas fa-users"></i>
+                            <h2>Lista de Dados</h2>
+                        </div>
+                        <div class="form-group">
+                            <label>Formato: Nome,DataNascimento,CPF,Curso (um por linha,inforações separado com ",")</label>
+                            <textarea id="dataList" rows="6" placeholder="Ana Silva,15/03/1990,123.456.789-00,Curso de Informática Básica"></textarea>
+                        </div>
+                        
+                        <div class="button-group">
+                            <button onclick="insertSampleData()" class="btn-secondary"><i class="fas fa-file-alt"></i> Exemplo</button>
+                            <button onclick="clearData()" class="btn-secondary"><i class="fas fa-broom"></i> Limpar</button>
+                            <button onclick="importData()" class="btn-success"><i class="fas fa-file-import"></i> Importar</button>
+                        </div>
+
+                        <div class="form-group">
+                            <button class="toggle-line-btn" onclick="toggleDataTable()">
+                                <i class="fas fa-table"></i> Visualizar dados em tabela
+                            </button>
+                            <table class="data-table" id="dataTable" style="display: none;">
+                                <thead>
+                                    <tr>
+                                        <th>Nome</th>
+                                        <th>Data Nasc.</th>
+                                        <th>CPF</th>
+                                        <th>Curso</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dataTableBody">
+                                    <!-- Os dados serão inseridos aqui via JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="right-panel">
+                    <div class="card animate-in delay-1">
+                        <div class="card-header">
+                            <i class="fas fa-eye"></i>
+                            <h2>Visualização do Certificado</h2>
+                        </div>
+                        <div class="preview-container" id="previewContainer">
+                            <canvas id="previewCanvas" width="500" height="350"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="card animate-in delay-2">
+                        <div class="card-header">
+                            <i class="fas fa-file-export"></i>
+                            <h2>Formato de Saída</h2>
+                        </div>
+                        <div class="mobile-warning" id="mobileWarning">
+                            <i class="fas fa-mobile-alt"></i> <strong>Modo Mobile:</strong> PNG é recomendado para melhor compatibilidade
+                        </div>
+                        <div class="format-options">
+                            <div class="format-option selected" onclick="selectFormat('pdf')">
+                                <i class="fas fa-file-pdf fa-2x"></i>
+                                <h3>PDF</h3>
+                                <p>Formato profissional<br>Texto selecionável<br>Menor arquivo</p>
+                            </div>
+                            <div class="format-option" onclick="selectFormat('png')">
+                                <i class="fas fa-image fa-2x"></i>
+                                <h3>PNG</h3>
+                                <p>Geração rápida<br>Alta qualidade<br>Compatível</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card animate-in delay-3">
+                        <div class="generate-section">
+                            <button onclick="generateCertificates()" class="generate-btn">
+                                <i class="fas fa-rocket"></i> Gerar Certificados
+                            </button>
+                            
+                            <div class="progress-container">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="progressFill"></div>
+                                </div>
+                                <span id="progressText" style="font-size: 0.9rem;">0%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="status-bar">
+            <span id="statusText">Pronto para gerar certificados</span>
+        </footer>
+    </div>
+
+    <div class="floating-btn" onclick="generateCertificates()">
+        <i class="fas fa-download"></i>
+    </div>
+
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMessage">Operação realizada com sucesso!</span>
+    </div>
+
+    <!-- Load external libraries for PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <!-- JavaScript embutido -->
+    <script>
+        // Configurações globais
+        let currentTemplate = null;
+        let templates = loadTemplates();
+        let generating = false;
+        let selectedFormat = 'pdf';
+        let isDarkTheme = localStorage.getItem('darkTheme') === 'true';
+        let dragMode = false;
+        let lineConfigsExpanded = {
+            BirthDate: true,
+            CPF: true,
+            Course: true
+        };
+
+        // Elementos DOM
+        const elements = {
+            templateSelect: document.getElementById('templateSelect'),
+            templateName: document.getElementById('templateName'),
+            templateUpload: document.getElementById('templateUpload'),
+            fileName: document.getElementById('fileName'),
+            posX: document.getElementById('posX'),
+            posY: document.getElementById('posY'),
+            fontSize: document.getElementById('fontSize'),
+            fontSizeValue: document.getElementById('fontSizeValue'),
+            textColor: document.getElementById('textColor'),
+            colorHexValue: document.getElementById('colorHexValue'),
+            dataList: document.getElementById('dataList'),
+            previewCanvas: document.getElementById('previewCanvas'),
+            previewContainer: document.getElementById('previewContainer'),
+            progressFill: document.getElementById('progressFill'),
+            progressText: document.getElementById('progressText'),
+            statusText: document.getElementById('statusText'),
+            mobileWarning: document.getElementById('mobileWarning'),
+            themeToggle: document.getElementById('themeToggle'),
+            toast: document.getElementById('toast'),
+            toastMessage: document.getElementById('toastMessage'),
+            dataTable: document.getElementById('dataTable'),
+            dataTableBody: document.getElementById('dataTableBody')
+        };
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+            setupEventListeners();
+        });
+
+        function initializeApp() {
+            // Aplicar tema salvo
+            applyTheme();
+            
+            loadTemplateSettings('padrao');
+            insertSampleData();
+            updatePreview();
+            setupFormatSelection();
+            setupLineInputListeners();
+            
+            // Detectar se é dispositivo mobile
+            if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)) {
+                // É mobile - selecionar PNG por padrão
+                selectFormat('png');
+                elements.mobileWarning.style.display = 'block';
+                elements.statusText.textContent = 'Modo mobile: PNG recomendado';
+            }
+            
+            // Mostrar mensagem de boas-vindas
+            showToast('Bem-vindo ao Gerador de Certificados Moderno!', 'success');
+        }
+
+        function setupEventListeners() {
+            elements.templateUpload.addEventListener('change', handleTemplateUpload);
+            elements.posX.addEventListener('input', updatePreview);
+            elements.posY.addEventListener('input', updatePreview);
+            elements.fontSize.addEventListener('input', updateFontSize);
+            elements.textColor.addEventListener('input', updateTextColor);
+            
+            elements.templateSelect.addEventListener('change', (e) => {
+                loadTemplateSettings(e.target.value);
+            });
+            
+            elements.themeToggle.addEventListener('click', toggleTheme);
+            
+            elements.dataList.addEventListener('input', updateDataTable);
+        }
+
+        function setupLineInputListeners() {
+            // Configurar listeners para as linhas adicionais
+            document.getElementById('birthDatePosX').addEventListener('input', updatePreview);
+            document.getElementById('birthDatePosY').addEventListener('input', updatePreview);
+            document.getElementById('birthDateFontSize').addEventListener('input', function() {
+                document.getElementById('birthDateFontSizeValue').textContent = this.value;
+                updatePreview();
+            });
+            document.getElementById('birthDateTextColor').addEventListener('input', updatePreview);
+            document.getElementById('birthDateEnabled').addEventListener('change', updatePreview);
+            
+            document.getElementById('cpfPosX').addEventListener('input', updatePreview);
+            document.getElementById('cpfPosY').addEventListener('input', updatePreview);
+            document.getElementById('cpfFontSize').addEventListener('input', function() {
+                document.getElementById('cpfFontSizeValue').textContent = this.value;
+                updatePreview();
+            });
+            document.getElementById('cpfTextColor').addEventListener('input', updatePreview);
+            document.getElementById('cpfEnabled').addEventListener('change', updatePreview);
+            
+            document.getElementById('coursePosX').addEventListener('input', updatePreview);
+            document.getElementById('coursePosY').addEventListener('input', updatePreview);
+            document.getElementById('courseFontSize').addEventListener('input', function() {
+                document.getElementById('courseFontSizeValue').textContent = this.value;
+                updatePreview();
+            });
+            document.getElementById('courseTextColor').addEventListener('input', updatePreview);
+            document.getElementById('courseEnabled').addEventListener('change', updatePreview);
+        }
+
+        function applyTheme() {
+            if (isDarkTheme) {
+                document.body.classList.add('dark-theme');
+                elements.themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+            } else {
+                document.body.classList.remove('dark-theme');
+                elements.themeToggle.innerHTML = '<i class="fas fa-moon"></i>';
+            }
+        }
+
+        function toggleTheme() {
+            isDarkTheme = !isDarkTheme;
+            localStorage.setItem('darkTheme', isDarkTheme);
+            applyTheme();
+        }
+
+        function setupFormatSelection() {
+            const formatOptions = document.querySelectorAll('.format-option');
+            formatOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    const format = this.getAttribute('onclick').match(/'([^']+)'/)[1];
+                    selectFormat(format);
+                });
+            });
+        }
+
+        function selectFormat(format) {
+            selectedFormat = format;
+            
+            // Update UI
+            document.querySelectorAll('.format-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            document.querySelector(`.format-option[onclick*="${format}"]`).classList.add('selected');
+            
+            elements.statusText.textContent = `Formato selecionado: ${format.toUpperCase()}`;
+            showToast(`Formato alterado para ${format.toUpperCase()}`, 'success');
+        }
+
+        function showToast(message, type = 'success') {
+            elements.toastMessage.textContent = message;
+            elements.toast.className = `toast ${type} show`;
+            
+            setTimeout(() => {
+                elements.toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Sistema de Templates
+        function loadTemplates() {
+            const saved = localStorage.getItem('certificateTemplates');
+            return saved ? JSON.parse(saved) : {
+                padrao: { 
+                    posX: 400, 
+                    posY: 300, 
+                    fontSize: 40, 
+                    textColor: '#2c3e50',
+                    birthDate: { posX: 400, posY: 250, fontSize: 20, textColor: '#2c3e50', enabled: true },
+                    cpf: { posX: 400, posY: 220, fontSize: 20, textColor: '#2c3e50', enabled: true },
+                    course: { posX: 400, posY: 350, fontSize: 20, textColor: '#2c3e50', enabled: true }
+                },
+                superior: { 
+                    posX: 400, 
+                    posY: 350, 
+                    fontSize: 35, 
+                    textColor: '#2c3e50',
+                    birthDate: { posX: 400, posY: 300, fontSize: 18, textColor: '#2c3e50', enabled: true },
+                    cpf: { posX: 400, posY: 270, fontSize: 18, textColor: '#2c3e50', enabled: true },
+                    course: { posX: 400, posY: 380, fontSize: 18, textColor: '#2c3e50', enabled: true }
+                },
+                centralizado: { 
+                    posX: 421, 
+                    posY: 297, 
+                    fontSize: 45, 
+                    textColor: '#2c3e50',
+                    birthDate: { posX: 421, posY: 250, fontSize: 20, textColor: '#2c3e50', enabled: true },
+                    cpf: { posX: 421, posY: 220, fontSize: 20, textColor: '#2c3e50', enabled: true },
+                    course: { posX: 421, posY: 330, fontSize: 20, textColor: '#2c3e50', enabled: true }
+                }
+            };
+        }
+
+        function saveTemplates() {
+            localStorage.setItem('certificateTemplates', JSON.stringify(templates));
+        }
+
+        function loadTemplateSettings(templateName) {
+            if (templates[templateName]) {
+                const template = templates[templateName];
+                elements.posX.value = template.posX;
+                elements.posY.value = template.posY;
+                elements.fontSize.value = template.fontSize;
+                elements.fontSizeValue.textContent = template.fontSize;
+                elements.textColor.value = template.textColor;
+                elements.colorHexValue.textContent = template.textColor;
+                elements.templateSelect.value = templateName;
+                elements.templateName.value = templateName;
+                
+                // Carregar configurações das linhas adicionais
+                if (template.birthDate) {
+                    document.getElementById('birthDatePosX').value = template.birthDate.posX;
+                    document.getElementById('birthDatePosY').value = template.birthDate.posY;
+                    document.getElementById('birthDateFontSize').value = template.birthDate.fontSize;
+                    document.getElementById('birthDateFontSizeValue').textContent = template.birthDate.fontSize;
+                    document.getElementById('birthDateTextColor').value = template.birthDate.textColor;
+                    document.getElementById('birthDateEnabled').checked = template.birthDate.enabled;
+                }
+                
+                if (template.cpf) {
+                    document.getElementById('cpfPosX').value = template.cpf.posX;
+                    document.getElementById('cpfPosY').value = template.cpf.posY;
+                    document.getElementById('cpfFontSize').value = template.cpf.fontSize;
+                    document.getElementById('cpfFontSizeValue').textContent = template.cpf.fontSize;
+                    document.getElementById('cpfTextColor').value = template.cpf.textColor;
+                    document.getElementById('cpfEnabled').checked = template.cpf.enabled;
+                }
+                
+                if (template.course) {
+                    document.getElementById('coursePosX').value = template.course.posX;
+                    document.getElementById('coursePosY').value = template.course.posY;
+                    document.getElementById('courseFontSize').value = template.course.fontSize;
+                    document.getElementById('courseFontSizeValue').textContent = template.course.fontSize;
+                    document.getElementById('courseTextColor').value = template.course.textColor;
+                    document.getElementById('courseEnabled').checked = template.course.enabled;
+                }
+                
+                updatePreview();
+            }
+        }
+
+        function saveTemplate() {
+            const templateName = elements.templateName.value.trim();
+            if (!templateName) {
+                showToast('Por favor, informe um nome para o template.', 'error');
+                return;
+            }
+
+            templates[templateName] = {
+                posX: parseInt(elements.posX.value),
+                posY: parseInt(elements.posY.value),
+                fontSize: parseInt(elements.fontSize.value),
+                textColor: elements.textColor.value,
+                birthDate: {
+                    posX: parseInt(document.getElementById('birthDatePosX').value),
+                    posY: parseInt(document.getElementById('birthDatePosY').value),
+                    fontSize: parseInt(document.getElementById('birthDateFontSize').value),
+                    textColor: document.getElementById('birthDateTextColor').value,
+                    enabled: document.getElementById('birthDateEnabled').checked
+                },
+                cpf: {
+                    posX: parseInt(document.getElementById('cpfPosX').value),
+                    posY: parseInt(document.getElementById('cpfPosY').value),
+                    fontSize: parseInt(document.getElementById('cpfFontSize').value),
+                    textColor: document.getElementById('cpfTextColor').value,
+                    enabled: document.getElementById('cpfEnabled').checked
+                },
+                course: {
+                    posX: parseInt(document.getElementById('coursePosX').value),
+                    posY: parseInt(document.getElementById('coursePosY').value),
+                    fontSize: parseInt(document.getElementById('courseFontSize').value),
+                    textColor: document.getElementById('courseTextColor').value,
+                    enabled: document.getElementById('courseEnabled').checked
+                }
+            };
+
+            saveTemplates();
+            showToast(`Template "${templateName}" salvo com sucesso!`, 'success');
+            updateTemplateSelect();
+        }
+
+        function deleteTemplate() {
+            const templateName = elements.templateSelect.value;
+            if (templateName === 'padrao') {
+                showToast('Não é possível excluir o template padrão.', 'error');
+                return;
+            }
+
+            if (confirm(`Tem certeza que deseja excluir o template "${templateName}"?`)) {
+                delete templates[templateName];
+                saveTemplates();
+                showToast(`Template "${templateName}" excluído com sucesso!`, 'success');
+                updateTemplateSelect();
+                loadTemplateSettings('padrao');
+            }
+        }
+
+        function updateTemplateSelect() {
+            elements.templateSelect.innerHTML = '';
+            Object.keys(templates).forEach(name => {
+                const option = document.createElement('option');
+                option.value = name;
+                option.textContent = name;
+                elements.templateSelect.appendChild(option);
+            });
+        }
+
+        // Upload de Template
+        function handleTemplateUpload(e) {
+            const file = e.target.files[0];
+            if (file && file.type === 'image/png') {
+                elements.fileName.textContent = file.name;
+                elements.fileName.style.color = 'var(--success)';
+                loadTemplateImage(file);
+                showToast('Modelo carregado com sucesso!', 'success');
+            } else {
+                showToast('Por favor, selecione um arquivo PNG válido.', 'error');
+            }
+        }
+
+        function loadTemplateImage(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                currentTemplate = new Image();
+                currentTemplate.onload = function() {
+                    updatePreview();
+                };
+                currentTemplate.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Controles de Posição
+        function adjustPosition(axis, value) {
+            const input = axis === 'x' ? elements.posX : elements.posY;
+            input.value = parseInt(input.value) + value;
+            updatePreview();
+        }
+
+        function updateFontSize() {
+            elements.fontSizeValue.textContent = elements.fontSize.value;
+            updatePreview();
+        }
+
+        function updateTextColor() {
+            elements.colorHexValue.textContent = elements.textColor.value;
+            updatePreview();
+        }
+
+        function testPosition() {
+            generateCertificate('Nome do Participante', '01/01/1990', '000.000.000-00', 'Curso de Exemplo', true);
+        }
+
+        // Lista de Dados
+        function insertSampleData() {
+            elements.dataList.value = [
+                'Ana Silva,15/03/1990,123.456.789-00,Curso de Informática Básica',
+                'Carlos Oliveira,22/07/1985,987.654.321-00,Curso de Programação Web',
+                'Mariana Santos,10/12/1992,456.789.123-00,Curso de Design Gráfico',
+                'João Pereira,05/05/1988,111.222.333-44,Curso de Marketing Digital',
+                'Fernanda Lima,30/11/1995,555.666.777-88,Curso de Gestão de Projetos'
+            ].join('\n');
+            updateDataTable();
+            showToast('Dados de exemplo inseridos!', 'success');
+        }
+
+        function clearData() {
+            elements.dataList.value = '';
+            elements.dataTableBody.innerHTML = '';
+            showToast('Lista de dados limpa!', 'success');
+        }
+
+        function importData() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.txt,.csv';
+            
+            input.onchange = e => {
+                const file = e.target.files[0];
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    elements.dataList.value = e.target.result;
+                    updateDataTable();
+                    showToast('Dados importados com sucesso!', 'success');
+                };
+                
+                reader.readAsText(file);
+            };
+            
+            input.click();
+        }
+
+        function updateDataTable() {
+            const data = elements.dataList.value.split('\n')
+                .map(line => line.split(',').map(item => item.trim()))
+                .filter(line => line.length >= 4 && line[0] !== '');
+            
+            elements.dataTableBody.innerHTML = '';
+            
+            data.forEach(row => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${row[0] || ''}</td>
+                    <td>${row[1] || ''}</td>
+                    <td>${row[2] || ''}</td>
+                    <td>${row[3] || ''}</td>
+                `;
+                elements.dataTableBody.appendChild(tr);
+            });
+        }
+
+        function toggleDataTable() {
+            const table = elements.dataTable;
+            const button = document.querySelector('.toggle-line-btn');
+            
+            if (table.style.display === 'none') {
+                table.style.display = 'table';
+                button.classList.add('active');
+                button.innerHTML = '<i class="fas fa-table"></i> Ocultar tabela';
+                updateDataTable();
+            } else {
+                table.style.display = 'none';
+                button.classList.remove('active');
+                button.innerHTML = '<i class="fas fa-table"></i> Visualizar dados em tabela';
+            }
+        }
+
+        function toggleLineConfig(lineType) {
+            const lineContent = document.querySelector(`#line${lineType} .line-content`);
+            const toggleIcon = document.querySelector(`#line${lineType} .line-toggle i`);
+            
+            if (lineConfigsExpanded[lineType]) {
+                lineContent.style.display = 'none';
+                toggleIcon.className = 'fas fa-chevron-up';
+            } else {
+                lineContent.style.display = 'grid';
+                toggleIcon.className = 'fas fa-chevron-down';
+            }
+            
+            lineConfigsExpanded[lineType] = !lineConfigsExpanded[lineType];
+        }
+
+        // Preview
+        function updatePreview() {
+            const ctx = elements.previewCanvas.getContext('2d');
+            const width = elements.previewCanvas.width;
+            const height = elements.previewCanvas.height;
+
+            // Limpa o canvas
+            ctx.clearRect(0, 0, width, height);
+
+            // Desenha o template se existir
+            if (currentTemplate) {
+                const ratio = Math.min(
+                    width / currentTemplate.width,
+                    height / currentTemplate.height
+                );
+                const newWidth = currentTemplate.width * ratio;
+                const newHeight = currentTemplate.height * ratio;
+                const x = (width - newWidth) / 2;
+                const y = (height - newHeight) / 2;
+
+                ctx.drawImage(currentTemplate, x, y, newWidth, newHeight);
+            } else {
+                // Fundo padrão
+                ctx.fillStyle = '#ecf0f1';
+                ctx.fillRect(0, 0, width, height);
+                
+                // Texto de placeholder
+                ctx.fillStyle = '#2c3e50';
+                ctx.font = '16px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('Selecione um modelo PNG', width / 2, height / 2);
+                
+                // Desenha um certificado exemplo
+                ctx.strokeStyle = '#cbd5e1';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(20, 20, width - 40, height - 40);
+                
+                ctx.font = 'bold 24px Arial';
+                ctx.fillStyle = '#475569';
+                ctx.fillText('CERTIFICADO', width / 2, height / 2 - 40);
+                
+                ctx.font = 'italic 18px Arial';
+                ctx.fillText("Pré-visualização do certificado", width / 2, height / 2 + 40);
+            }
+
+            // Desenha o texto de preview
+            const posX = parseInt(elements.posX.value);
+            const posY = parseInt(elements.posY.value);
+            const fontSize = parseInt(elements.fontSize.value);
+            const textColor = elements.textColor.value;
+
+            const previewX = posX * width / 842;
+            const previewY = height - (posY * height / 595);
+            const previewFontSize = Math.max(8, Math.min(fontSize * 0.4, 24));
+
+            ctx.font = `bold ${previewFontSize}px Arial`;
+            ctx.fillStyle = textColor;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('Nome do Participante', previewX, previewY);
+            
+            // Desenha as linhas adicionais se estiverem habilitadas
+            if (document.getElementById('birthDateEnabled').checked) {
+                const birthDateX = parseInt(document.getElementById('birthDatePosX').value) * width / 842;
+                const birthDateY = height - (parseInt(document.getElementById('birthDatePosY').value) * height / 595);
+                const birthDateFontSize = Math.max(6, Math.min(parseInt(document.getElementById('birthDateFontSize').value) * 0.4, 20));
+                const birthDateColor = document.getElementById('birthDateTextColor').value;
+                
+                ctx.font = `bold ${birthDateFontSize}px Arial`;
+                ctx.fillStyle = birthDateColor;
+                ctx.fillText('Data de Nascimento: 01/01/1990', birthDateX, birthDateY);
+            }
+            
+            if (document.getElementById('cpfEnabled').checked) {
+                const cpfX = parseInt(document.getElementById('cpfPosX').value) * width / 842;
+                const cpfY = height - (parseInt(document.getElementById('cpfPosY').value) * height / 595);
+                const cpfFontSize = Math.max(6, Math.min(parseInt(document.getElementById('cpfFontSize').value) * 0.4, 20));
+                const cpfColor = document.getElementById('cpfTextColor').value;
+                
+                ctx.font = `bold ${cpfFontSize}px Arial`;
+                ctx.fillStyle = cpfColor;
+                ctx.fillText('CPF: 123.456.789-00', cpfX, cpfY);
+            }
+            
+            if (document.getElementById('courseEnabled').checked) {
+                const courseX = parseInt(document.getElementById('coursePosX').value) * width / 842;
+                const courseY = height - (parseInt(document.getElementById('coursePosY').value) * height / 595);
+                const courseFontSize = Math.max(6, Math.min(parseInt(document.getElementById('courseFontSize').value) * 0.4, 20));
+                const courseColor = document.getElementById('courseTextColor').value;
+                
+                ctx.font = `bold ${courseFontSize}px Arial`;
+                ctx.fillStyle = courseColor;
+                ctx.fillText('Curso: Curso de Exemplo', courseX, courseY);
+            }
+            
+            // Se estiver no modo arrastar, desenha um indicador
+            if (dragMode) {
+                ctx.beginPath();
+                ctx.arc(previewX, previewY, 5, 0, Math.PI * 2);
+                ctx.fillStyle = '#ef4444';
+                ctx.fill();
+                
+                ctx.beginPath();
+                ctx.moveTo(previewX, previewY - 8);
+                ctx.lineTo(previewX, previewY + 8);
+                ctx.moveTo(previewX - 8, previewY);
+                ctx.lineTo(previewX + 8, previewY);
+                ctx.strokeStyle = '#ef4444';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
+        }
+
+        // Geração de Certificados
+        async function generateCertificates() {
+            if (generating) return;
+            if (!currentTemplate) {
+                showToast('Por favor, selecione um modelo PNG primeiro.', 'error');
+                return;
+            }
+
+            const data = elements.dataList.value.split('\n')
+                .map(line => {
+                    const parts = line.split(',').map(item => item.trim());
+                    return {
+                        name: parts[0] || '',
+                        birthDate: parts[1] || '',
+                        cpf: parts[2] || '',
+                        course: parts[3] || ''
+                    };
+                })
+                .filter(item => item.name.length > 0);
+
+            if (data.length === 0) {
+                showToast('Por favor, insira pelo menos um registro de dados.', 'error');
+                return;
+            }
+
+            generating = true;
+            elements.statusText.textContent = `Gerando ${data.length} certificados em ${selectedFormat.toUpperCase()}...`;
+            elements.progressFill.style.width = '0%';
+            elements.progressText.textContent = '0%';
+            
+            // Adiciona classe de loading no botão
+            const generateBtn = document.querySelector('.generate-btn');
+            generateBtn.classList.add('loading');
+
+            try {
+                for (let i = 0; i < data.length; i++) {
+                    if (!generating) break;
+
+                    await generateCertificate(data[i].name, data[i].birthDate, data[i].cpf, data[i].course);
+                    
+                    // Atualiza progresso
+                    const progress = ((i + 1) / data.length) * 100;
+                    elements.progressFill.style.width = progress + '%';
+                    elements.progressText.textContent = Math.round(progress) + '%';
+                    elements.statusText.textContent = `Gerando ${i + 1}/${data.length}: ${data[i].name}`;
+                    
+                    // Pequena pausa para não travar o navegador
+                    await new Promise(resolve => setTimeout(resolve, 100));
+                }
+
+                if (generating) {
+                    elements.statusText.textContent = `Geração concluída! ${data.length} certificados em ${selectedFormat.toUpperCase()} gerados.`;
+                    showToast(`Geração concluída! ${data.length} certificados gerados.`, 'success');
+                }
+            } catch (error) {
+                console.error('Erro na geração:', error);
+                showToast('Ocorreu um erro durante a geração: ' + error.message, 'error');
+            } finally {
+                generating = false;
+                generateBtn.classList.remove('loading');
+            }
+        }
+
+        async function generateCertificate(name, birthDate, cpf, course, isTest = false) {
+            return new Promise(async (resolve, reject) => {
+                try {
+                    // Cria um canvas temporário
+                    const canvas = document.createElement('canvas');
+                    canvas.width = 842; // A4 landscape width
+                    canvas.height = 595; // A4 landscape height
+                    const ctx = canvas.getContext('2d');
+
+                    // Fundo branco
+                    ctx.fillStyle = 'white';
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                    // Desenha o template
+                    if (currentTemplate) {
+                        ctx.drawImage(currentTemplate, 0, 0, canvas.width, canvas.height);
+                    }
+
+                    // Desenha o nome
+                    const posX = parseInt(elements.posX.value);
+                    const posY = parseInt(elements.posY.value);
+                    const fontSize = parseInt(elements.fontSize.value);
+                    const textColor = elements.textColor.value;
+
+                    ctx.font = `bold ${fontSize}px Arial`;
+                    ctx.fillStyle = textColor;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(name.toUpperCase(), posX, canvas.height - posY);
+
+                    // Desenha as linhas adicionais se estiverem habilitadas
+                    if (document.getElementById('birthDateEnabled').checked && birthDate) {
+                        const birthDateX = parseInt(document.getElementById('birthDatePosX').value);
+                        const birthDateY = parseInt(document.getElementById('birthDatePosY').value);
+                        const birthDateFontSize = parseInt(document.getElementById('birthDateFontSize').value);
+                        const birthDateColor = document.getElementById('birthDateTextColor').value;
+                        
+                        ctx.font = `bold ${birthDateFontSize}px Arial`;
+                        ctx.fillStyle = birthDateColor;
+                        ctx.fillText(`Data de Nascimento: ${birthDate}`, birthDateX, canvas.height - birthDateY);
+                    }
+                    
+                    if (document.getElementById('cpfEnabled').checked && cpf) {
+                        const cpfX = parseInt(document.getElementById('cpfPosX').value);
+                        const cpfY = parseInt(document.getElementById('cpfPosY').value);
+                        const cpfFontSize = parseInt(document.getElementById('cpfFontSize').value);
+                        const cpfColor = document.getElementById('cpfTextColor').value;
+                        
+                        ctx.font = `bold ${cpfFontSize}px Arial`;
+                        ctx.fillStyle = cpfColor;
+                        ctx.fillText(`CPF: ${cpf}`, cpfX, canvas.height - cpfY);
+                    }
+                    
+                    if (document.getElementById('courseEnabled').checked && course) {
+                        const courseX = parseInt(document.getElementById('coursePosX').value);
+                        const courseY = parseInt(document.getElementById('coursePosY').value);
+                        const courseFontSize = parseInt(document.getElementById('courseFontSize').value);
+                        const courseColor = document.getElementById('courseTextColor').value;
+                        
+                        ctx.font = `bold ${courseFontSize}px Arial`;
+                        ctx.fillStyle = courseColor;
+                        ctx.fillText(`Curso: ${course}`, courseX, canvas.height - courseY);
+                    }
+
+                    if (isTest) {
+                        // Para teste, mostra em uma nova janela
+                        const testWindow = window.open('', '_blank');
+                        testWindow.document.write('<img src="' + canvas.toDataURL('image/png') + '" style="max-width:100%" />');
+                        testWindow.document.title = 'Teste de Posição - ' + name;
+                        testWindow.document.close();
+                        resolve();
+                    } else {
+                        // Gera no formato selecionado
+                        if (selectedFormat === 'pdf') {
+                            await generatePDF(canvas, name);
+                        } else {
+                            generatePNG(canvas, name);
+                        }
+                        resolve();
+                    }
+                } catch (error) {
+                    reject(error);
+                }
+            });
+        }
+
+        function generatePNG(canvas, name) {
+            // Cria download do PNG
+            const link = document.createElement('a');
+            link.download = `certificado_${name.replace(/\s+/g, '_')}.png`;
+            link.href = canvas.toDataURL('image/png');
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        async function generatePDF(canvas, name) {
+            return new Promise((resolve, reject) => {
+                try {
+                    const imgData = canvas.toDataURL('image/png');
+                    
+                    // Verifica se jsPDF está carregado
+                    if (typeof window.jspdf === 'undefined') {
+                        throw new Error('Biblioteca PDF não carregada. Gerando PNG instead.');
+                    }
+                    
+                    const { jsPDF } = window.jspdf;
+                    const pdf = new jsPDF('landscape', 'pt', 'a4');
+                    
+                    pdf.addImage(imgData, 'PNG', 0, 0, 842, 595);
+                    
+                    // Tenta fazer download
+                    try {
+                        pdf.save(`certificado_${name.replace(/\s+/g, '_')}.pdf`);
+                    } catch (saveError) {
+                        // Fallback para mobile: abre em nova aba
+                        const pdfData = pdf.output('datauristring');
+                        window.open(pdfData, '_blank');
+                    }
+                    
+                    resolve();
+                } catch (error) {
+                    console.error('Erro ao gerar PDF:', error);
+                    
+                    // Fallback para PNG se o PDF falhar
+                    showToast('PDF não pôde ser gerado. Gerando PNG instead...', 'warning');
+                    generatePNG(canvas, name);
+                    resolve();
+                }
+            });
+        }
+
+        // Exportar funções globais
+        window.saveTemplate = saveTemplate;
+        window.deleteTemplate = deleteTemplate;
+        window.adjustPosition = adjustPosition;
+        window.testPosition = testPosition;
+        window.clearData = clearData;
+        window.importData = importData;
+        window.generateCertificates = generateCertificates;
+        window.selectFormat = selectFormat;
+        window.toggleLineConfig = toggleLineConfig;
+        window.toggleDataTable = toggleDataTable;
+    </script>
+</body>
+</html>
